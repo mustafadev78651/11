@@ -1,0 +1,219 @@
+<title>Yoğun Bakım Dağıtımı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a ward tool nurses open at shift start
+   IDEA the ICU whiteboard: bed cards pinned under each nurse's name
+   PICTURE the live assignment board, five nurse columns with bed cards and a load meter
+   COLOUR white ground, ink, triage colours: red heavy, amber medium, green easy, blue leaving
+   TYPE Schibsted Grotesk 700 + 400
+   LAYOUT laptop: board full width under title, bed editor + nurses below in two columns; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#16181b,#eceef0);--mut:light-dark(#5d636b,#a3a9b1);--line:light-dark(#dfe2e6,#2c3035);--panel:light-dark(#f5f6f7,#1b1e21);
+--agir:light-dark(#d1281f,#ff6b60);--orta:light-dark(#c77700,#f2a93b);--rahat:light-dark(#1d8a4a,#4fcf83);--cikis:light-dark(#1f5fd1,#6c9dff);--bos:light-dark(#9aa0a7,#6b7178)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+h2{font-size:21px;margin:0 0 12px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0;max-width:68ch}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.score{display:flex;gap:22px;flex-wrap:wrap}
+.score div{font-size:13px;color:var(--mut)}
+.score b{display:block;font-size:28px;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.col{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+.col.split{border-color:var(--cikis);border-style:dashed}
+.who{font-weight:700;font-size:17px;line-height:1.2}
+.shift{font-size:13px;color:var(--mut)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.load{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.load b{color:var(--ink);font-variant-numeric:tabular-nums}
+.card{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:7px;padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card b{font-size:20px;white-space:nowrap}
+.card span{font-size:13px;color:var(--c);font-weight:500;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.warn{color:var(--agir)}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.beds{display:grid;gap:6px}
+.bed{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:10px}
+.bed>b{font-size:15px;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;min-height:40px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--mut);cursor:pointer;padding:0 2px}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--panel)}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff;font-weight:700}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--cikis);outline-offset:2px}
+.nurses{display:grid;gap:10px}
+.nurses label{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px;margin:0;padding:0;list-style:none}
+.rules li{border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.rules b{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+@media(max-width:900px){.board{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.bed{grid-template-columns:58px minmax(0,1fr)}.seg button{font-size:12px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Yoğun bakım hasta dağıtımı</h1>
+      <p class="lead">11 yatak, 5 nöbetçi. Yatakların durumunu aşağıdan işaretleyin, dağıtım anında yenilenir.</p>
+    </div>
+    <div class="score" id="score"></div>
+  </div>
+  <div class="board" id="board"></div>
+  <p class="note" id="note"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap lower">
+  <div>
+    <h2>Yatakların durumu</h2>
+    <div class="beds" id="beds"></div>
+    <div class="legend">
+      <span style="--c:var(--agir)">Ağır 3 puan</span><span style="--c:var(--orta)">Orta 2</span><span style="--c:var(--rahat)">Rahat 1</span><span style="--c:var(--cikis)">Servise çıkacak 1</span><span style="--c:var(--bos)">Boş 0</span>
+    </div>
+  </div>
+  <div>
+    <h2>Bugünün nöbetçileri</h2>
+    <div class="nurses" id="nurses"></div>
+    <div class="btns">
+      <button class="btn" id="rotate" type="button">Grupları kaydır</button>
+      <button class="btn ghost" id="reset" type="button">Örneğe dön</button>
+    </div>
+    <p class="note">“Grupları kaydır”, 24 saatlik nöbetçiler arasında hangi grubun kime düşeceğini değiştirir. Bugün ağır hasta alan, sonraki nöbette almasın diye kullanın.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Dağıtım kuralları</h2>
+  <ul class="rules">
+    <li><b>Puanlar eşitlenir</b>En yüklü ve en az yüklü nöbetçi arasındaki fark en aza indirilir.</li>
+    <li><b>Hasta sayısı dengeli</b>11 hasta 3+2+2+2+2 dağılır. Fazladan hasta 08–16 / 16–08 pozisyonuna verilir.</li>
+    <li><b>Bölünmüş pozisyona ağır hasta yok</b>16:00 devrinde ağır hasta el değiştirmez. Servise çıkacaklar bu pozisyona gider; boşalan yatağa gelen yeni yatışı 16–08 nöbetçisi alır.</li>
+    <li><b>Kimseye iki ağır hasta yok</b>Ağır hasta sayısı nöbetçi sayısını geçmedikçe.</li>
+    <li><b>Yan yana yataklar</b>Eşit seçenekler arasında birbirine yakın yataklar aynı kişiye verilir.</li>
+    <li><b>Tüm seçenekler denenir</b>Program olası bütün dağılımları hesaplayıp en iyisini seçer, tahmin yapmaz.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const TYPES=[
+  {k:"agir",ad:"Ağır",p:3,c:"var(--agir)"},
+  {k:"orta",ad:"Orta",p:2,c:"var(--orta)"},
+  {k:"rahat",ad:"Rahat",p:1,c:"var(--rahat)"},
+  {k:"cikis",ad:"Çıkacak",p:1,c:"var(--cikis)"},
+  {k:"bos",ad:"Boş",p:0,c:"var(--bos)"}];
+const T=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const ORNEK={beds:{1:"rahat",2:"rahat",3:"orta",4:"cikis",5:"agir",6:"cikis",7:"cikis",8:"agir",9:"cikis",10:"orta",11:"cikis"},
+  names:["Hemşire A","Hemşire B","Hemşire C","Hemşire D","Hemşire E","Hemşire F"],rot:0};
+let S;
+try{S=JSON.parse(localStorage.getItem("yb-dagitim"))}catch(e){}
+if(!S||!S.beds)S=JSON.parse(JSON.stringify(ORNEK));
+const save=()=>{try{localStorage.setItem("yb-dagitim",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* positions 0..3 = 24h, 4 = split (08-16 + 16-08) */
+function solve(){
+  const pts=[];for(let b=1;b<=11;b++)if(S.beds[b]!=="bos")pts.push({bed:b,t:S.beds[b]});
+  const N=pts.length,P=5,base=Math.floor(N/P),extra=N%P;
+  const cap=[0,1,2,3,4].map(i=>base);
+  // extras: split first, then 24h positions
+  const order=[4,0,1,2,3];for(let i=0;i<extra;i++)cap[order[i]]++;
+  const heavyTotal=pts.filter(p=>p.t==="agir").length;
+  const mean=pts.reduce((a,p)=>a+T[p.t].p,0)/P;
+  let best=null,bestScore=Infinity;
+  const grp=[[],[],[],[],[]];
+  function score(){
+    let sc=0,mx=-1,mn=1e9;
+    for(let i=0;i<P;i++){
+      const g=grp[i],L=g.reduce((a,p)=>a+T[p.t].p,0);
+      mx=Math.max(mx,L);mn=Math.min(mn,L);sc+=(L-mean)**2*10;
+      const h=g.filter(p=>p.t==="agir").length;
+      const lim=Math.ceil(heavyTotal/P)||1;
+      if(h>lim)sc+=60*(h-lim);
+      if(i===4)sc+=25*h-1.5*g.filter(p=>p.t==="cikis").length;
+      if(i!==4&&g.length>base&&h)sc+=12;
+      if(g.length>1){const bs=g.map(p=>p.bed);sc+=0.2*(Math.max(...bs)-Math.min(...bs))}
+    }
+    return sc+(mx-mn)*30;
+  }
+  function rec(k){
+    if(k===N){const s=score();if(s<bestScore){bestScore=s;best=grp.map(g=>g.slice())}return}
+    let triedEmpty=false;
+    for(let i=0;i<P;i++){
+      if(grp[i].length>=cap[i])continue;
+      // symmetry: identical 24h slots with same capacity, fill only first empty one
+      if(i<4&&grp[i].length===0){const key=cap[i];if(triedEmpty===key)continue;triedEmpty=key}
+      grp[i].push(pts[k]);rec(k+1);grp[i].pop();
+    }
+  }
+  rec(0);
+  return {groups:best||grp,N};
+}
+
+function render(){
+  const {groups,N}=solve();
+  // order 24h groups by heaviness, then rotate mapping onto nurses
+  const g24=groups.slice(0,4).map(g=>g.slice().sort((a,b)=>a.bed-b.bed)).sort((a,b)=>a[0]?.bed-b[0]?.bed||0);
+  const r=((S.rot%4)+4)%4;
+  const cols=[0,1,2,3].map(i=>({names:[S.names[i]],shift:"24 saat",g:g24[(i+r)%4]||[],split:false}));
+  cols.push({names:[S.names[4],S.names[5]],shift:"08–16 / 16–08",g:groups[4].slice().sort((a,b)=>a.bed-b.bed),split:true});
+  const loads=cols.map(c=>c.g.reduce((a,p)=>a+T[p.t].p,0));
+  const maxL=Math.max(...loads,1);
+  document.getElementById("board").innerHTML=cols.map((c,i)=>`
+    <div class="col${c.split?" split":""}">
+      <div><div class="who">${c.names.map(esc).join(" → ")}</div><div class="shift">${c.shift}</div></div>
+      <div class="load"><span>${c.g.length} hasta</span><span>İş yükü <b>${loads[i]}</b></span></div>
+      <div class="meter"><i style="width:${loads[i]/maxL*100}%"></i></div>
+      ${c.g.map(p=>`<div class="card" style="--c:${T[p.t].c}"><b>Yatak ${p.bed}</b><span>${T[p.t].ad}</span></div>`).join("")||'<div class="shift">Hasta yok</div>'}
+    </div>`).join("");
+  const tot=loads.reduce((a,b)=>a+b,0);
+  document.getElementById("score").innerHTML=`
+    <div>Dolu yatak<b>${N}</b></div><div>Toplam puan<b>${tot}</b></div>
+    <div>Kişi başı ort.<b>${(tot/5).toFixed(1)}</b></div><div>En yüksek fark<b>${Math.max(...loads)-Math.min(...loads)}</b></div>`;
+  const heavyMax=Math.max(...cols.map(c=>c.g.filter(p=>p.t==="agir").length));
+  const splitHeavy=cols[4].g.some(p=>p.t==="agir");
+  let n=`Kesikli çerçeveli sütun bölünmüş pozisyon: 08–16 nöbetçisi servise çıkışları halleder, 16:00'da devreder.`;
+  if(heavyMax>1)n+=` <span class="warn">Ağır hasta sayısı fazla olduğu için bir nöbetçiye birden fazla ağır hasta düştü.</span>`;
+  if(splitHeavy)n+=` <span class="warn">Bölünmüş pozisyona ağır hasta vermek zorunda kalındı.</span>`;
+  document.getElementById("note").innerHTML=n;
+}
+
+function renderBeds(){
+  let h="";
+  for(let b=1;b<=11;b++){
+    h+=`<div class="bed"><b>Yatak ${b}</b><div class="seg" role="group" aria-label="Yatak ${b} durumu">${TYPES.map(t=>
+      `<button type="button" style="--c:${t.c}" data-b="${b}" data-t="${t.k}" aria-pressed="${S.beds[b]===t.k}">${t.ad}</button>`).join("")}</div></div>`;
+  }
+  document.getElementById("beds").innerHTML=h;
+}
+function renderNurses(){
+  const lab=["24 saat","24 saat","24 saat","24 saat","08–16","16–08"];
+  document.getElementById("nurses").innerHTML=lab.map((l,i)=>`<label>${l}<input id="n${i}" value="${esc(S.names[i])}" autocomplete="off"></label>`).join("");
+}
+
+document.getElementById("beds").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-b]");if(!btn)return;
+  S.beds[btn.dataset.b]=btn.dataset.t;save();
+  btn.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===btn));
+  render();
+});
+document.getElementById("nurses").addEventListener("input",e=>{
+  const i=+e.target.id.slice(1);S.names[i]=e.target.value||`Nöbetçi ${i+1}`;save();render();
+});
+document.getElementById("rotate").addEventListener("click",()=>{S.rot=(S.rot||0)+1;save();render()});
+document.getElementById("reset").addEventListener("click",()=>{S=JSON.parse(JSON.stringify(ORNEK));save();renderBeds();renderNurses();render()});
+
+renderBeds();renderNurses();render();
+}
+</script>
